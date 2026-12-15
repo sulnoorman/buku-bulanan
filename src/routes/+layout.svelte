@@ -217,7 +217,9 @@
 	</main>
 
 	<!-- Navigasi bawah untuk mobile (terasa seperti app native saat di-install sebagai PWA) -->
-	<nav class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-card/95 backdrop-blur-sm md:hidden">
+	<nav
+		class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+	>
 		{#each nav as item (item.href)}
 			{@const targetLoading =
 				isNavigating &&
