@@ -8,7 +8,7 @@
 	import {
 		IconLayoutDashboard,
 		IconReceipt2,
-		IconShoppingCart,
+		IconArrowsLeftRight,
 		IconHistory,
 		IconDownload,
 		IconLoader2,
@@ -33,6 +33,9 @@
 	function applyTheme(dark: boolean) {
 		isDark = dark;
 		document.documentElement.classList.toggle('dark', dark);
+		document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+		const scheme = document.getElementById('meta-color-scheme');
+		if (scheme) scheme.setAttribute('content', dark ? 'dark' : 'light');
 		const meta = document.getElementById('meta-theme-color');
 		if (meta) meta.setAttribute('content', dark ? '#212734' : '#ffffff');
 		try {
@@ -87,7 +90,7 @@
 		} else {
 			// Hangatkan cache 4 tab utama di background supaya saat tiba-tiba offline semuanya siap dibuka
 			setTimeout(() => {
-				for (const path of ['/', '/tagihan', '/pengeluaran', '/riwayat']) {
+				for (const path of ['/', '/tagihan', '/transaksi', '/riwayat']) {
 					if (path !== page.url.pathname) preloadData(path).catch(() => {});
 				}
 			}, 1500);
@@ -111,7 +114,7 @@
 	const nav = [
 		{ href: '/', label: 'Dashboard', icon: IconLayoutDashboard },
 		{ href: '/tagihan', label: 'Tagihan', icon: IconReceipt2 },
-		{ href: '/pengeluaran', label: 'Pengeluaran', icon: IconShoppingCart },
+		{ href: '/transaksi', label: 'Transaksi', icon: IconArrowsLeftRight },
 		{ href: '/riwayat', label: 'Riwayat', icon: IconHistory }
 	];
 

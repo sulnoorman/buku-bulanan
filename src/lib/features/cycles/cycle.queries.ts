@@ -10,6 +10,16 @@ export async function getLatestCycle() {
 	return db.query.cycles.findFirst({ orderBy: desc(cycles.cycleNumber) });
 }
 
+export async function getCycleById(id: number) {
+	return db.query.cycles.findFirst({ where: eq(cycles.id, id) });
+}
+
+export async function getAllCycles() {
+	return db.query.cycles.findMany({
+		orderBy: desc(cycles.cycleNumber)
+	});
+}
+
 export async function getCompletedCycles() {
 	return db.query.cycles.findMany({
 		where: eq(cycles.status, 'COMPLETED'),

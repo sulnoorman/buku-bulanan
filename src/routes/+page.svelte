@@ -12,11 +12,18 @@
 	import NotifPermission from '$features/notifications/NotifPermission.svelte';
 	import { formatRupiah } from '$lib/utils/format';
 	import { IconPlus, IconArrowRight } from '@tabler/icons-svelte';
+	import type { Income } from '$features/incomes/income.schema';
 
 	let { data } = $props();
 
 	let incomeOpen = $state(false);
+	let editingIncome = $state<Income | null>(null);
 	let expenseOpen = $state(false);
+
+	function openIncomeForm(income: Income | null) {
+		editingIncome = income;
+		incomeOpen = true;
+	}
 </script>
 
 <div class="space-y-stack-lg">
@@ -43,12 +50,12 @@
 		<section class="space-y-stack-base">
 			<div class="flex items-center justify-between gap-stack-base">
 				<h2 class="text-base font-semibold tracking-tight">Pemasukan</h2>
-				<Button variant="outline" size="sm" onclick={() => (incomeOpen = true)}>
+				<Button variant="outline" size="sm" onclick={() => openIncomeForm(null)}>
 					<IconPlus />
 					Pemasukan Ekstra
 				</Button>
 			</div>
-			<IncomeList incomes={s.incomes} />
+			<IncomeList incomes={s.incomes} onEdit={openIncomeForm} />
 		</section>
 
 		<Card
@@ -64,7 +71,7 @@
 			</div>
 			<!-- Paritas Tombol Ketat: kedua tombol dalam grup ini menggunakan Ikon + Teks & size="sm" -->
 			<div class="flex items-center gap-stack-sm">
-				<Button variant="outline" size="sm" href="/pengeluaran">
+				<Button variant="outline" size="sm" href="/transaksi?tab=pengeluaran">
 					<IconArrowRight />
 					Lihat Semua
 				</Button>
@@ -77,7 +84,7 @@
 
 		<NotifPermission />
 
-		<IncomeForm bind:open={incomeOpen} />
+		<IncomeForm bind:open={incomeOpen} income={editingIncome} />
 		<ExpenseForm bind:open={expenseOpen} />
 	{:else if !data.needsNewCycle}
 		<Card variant="dashed" padding="lg" class="py-section-lg">

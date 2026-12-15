@@ -5,10 +5,16 @@
 	import { Badge } from '$components/ui/badge';
 	import * as Dialog from '$components/ui/dialog';
 	import { formatRupiah, formatTanggalPendek } from '$lib/utils/format';
-	import { IconTrash, IconLoader2, IconX } from '@tabler/icons-svelte';
+	import { IconPencil, IconTrash, IconLoader2, IconX } from '@tabler/icons-svelte';
 	import type { Expense } from './expense.schema';
 
-	let { expenses }: { expenses: Expense[] } = $props();
+	let {
+		expenses,
+		onEdit
+	}: {
+		expenses: Expense[];
+		onEdit: (expense: Expense) => void;
+	} = $props();
 
 	let deletingId = $state<number | null>(null);
 	let confirmTarget = $state<Expense | null>(null);
@@ -51,40 +57,41 @@
 						</div>
 					</div>
 
-					<!-- Nominal & Tombol Hapus di Mobile -->
-					<div class="flex shrink-0 flex-col items-end gap-stack-sm sm:hidden">
-						<p class="font-mono text-sm font-semibold tracking-tight tabular-nums">
-							−{formatRupiah(expense.amount)}
-						</p>
-						<Button
-							variant="destructive"
-							size="sm"
-							disabled={deletingId === expense.id}
-							onclick={() => askDelete(expense)}
-							title="Hapus pengeluaran"
-						>
-							<IconTrash />
-							Hapus
-						</Button>
-					</div>
+					<p class="shrink-0 font-mono text-sm font-semibold tracking-tight tabular-nums sm:hidden">
+						−{formatRupiah(expense.amount)}
+					</p>
 				</div>
 
-				<!-- Kategori, Nominal & Tombol Hapus di Desktop (seragam dengan mobile: Icon + Text) -->
+				<!-- Kategori & Nominal di Desktop -->
 				<Badge variant="outline" class="hidden sm:inline-flex">{expense.category}</Badge>
 				<p class="hidden text-right font-mono text-sm font-semibold tracking-tight tabular-nums sm:block">
 					−{formatRupiah(expense.amount)}
 				</p>
-				<Button
-					variant="destructive"
-					size="sm"
-					class="hidden sm:inline-flex"
-					disabled={deletingId === expense.id}
-					onclick={() => askDelete(expense)}
-					title="Hapus pengeluaran"
+
+				<!-- Tombol Aksi: Edit & Hapus seragam (Button size="sm" Ikon + Teks) -->
+				<div
+					class="mt-stack-base flex items-center justify-end gap-stack-sm border-t pt-stack-base sm:mt-0 sm:border-0 sm:pt-0"
 				>
-					<IconTrash />
-					Hapus
-				</Button>
+					<Button
+						variant="outline"
+						size="sm"
+						onclick={() => onEdit(expense)}
+						title="Edit pengeluaran"
+					>
+						<IconPencil />
+						Edit
+					</Button>
+					<Button
+						variant="destructive"
+						size="sm"
+						disabled={deletingId === expense.id}
+						onclick={() => askDelete(expense)}
+						title="Hapus pengeluaran"
+					>
+						<IconTrash />
+						Hapus
+					</Button>
+				</div>
 			</li>
 		{/each}
 	</ul>

@@ -5,6 +5,7 @@
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
 		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" id="meta-color-scheme" />
 		<meta name="theme-color" content="#ffffff" id="meta-theme-color" />
 		<meta name="description" content="Buku Bulanan — Monthly Obligation Tracker & Cashflow Manager" />
 		<script>
@@ -13,11 +14,12 @@
 					var saved = localStorage.getItem('bb-theme');
 					var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 					var isDark = saved ? saved === 'dark' : prefersDark;
-					if (isDark) {
-						document.documentElement.classList.add('dark');
-						var meta = document.getElementById('meta-theme-color');
-						if (meta) meta.setAttribute('content', '#212734');
-					}
+					document.documentElement.classList.toggle('dark', isDark);
+					document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+					var scheme = document.getElementById('meta-color-scheme');
+					if (scheme) scheme.setAttribute('content', isDark ? 'dark' : 'light');
+					var meta = document.getElementById('meta-theme-color');
+					if (meta) meta.setAttribute('content', isDark ? '#212734' : '#ffffff');
 				} catch (e) {}
 			})();
 		</script>

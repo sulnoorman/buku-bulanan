@@ -6,40 +6,67 @@
 	import * as Dialog from '$components/ui/dialog';
 	import { formatRupiah } from '$lib/utils/format';
 	import { IconLoader2, IconCheck, IconX } from '@tabler/icons-svelte';
+	import type { Income } from './income.schema';
 
-	let { open = $bindable(false) }: { open?: boolean } = $props();
+	let {
+		open = $bindable(false),
+		income = null
+	}: {
+		open?: boolean;
+		/** null = mode tambah pemasukan ekstra, berisi data = mode edit */
+		income?: Income | null;
+	} = $props();
 
+	const isEdit = $derived(income !== null);
+	let label = $state('');
 	let amount = $state<number>();
 	let submitting = $state(false);
+	let errorMsg = $state<string | null>(null);
+
+	$effect(() => {
+		if (open) {
+			label = income?.label ?? '';
+			amount = income?.amount;
+			submitting = false;
+			errorMsg = null;
+		}
+	});
 </script>
 
 <Dialog.Root bind:open>
 	<Dialog.Content>
 		<div class="space-y-stack-xs">
-			<Dialog.Title class="text-lg font-semibold tracking-tight">Tambah Pemasukan Ekstra</Dialog.Title>
+			<Dialog.Title class="text-lg font-semibold tracking-tight">
+				{isEdit ? 'Edit Pemasukan' : 'Tambah Pemasukan Ekstra'}
+			</Dialog.Title>
 			<Dialog.Description class="text-sm text-muted-foreground">
-				Freelance, bonus, THR, dll. Langsung menambah Safe-to-Spend.
+				{isEdit
+					? 'Perbarui keterangan atau nominal pemasukan siklus ini.'
+					: 'Freelance, bonus, THR, dll. Langsung menambah Safe-to-Spend.'}
 			</Dialog.Description>
 		</div>
 		<form
 			method="POST"
-			action="/?/addIncome"
+			action={isEdit ? '/?/updateIncome' : '/?/addIncome'}
 			class="space-y-stack-md"
 			use:enhance={() => {
 				submitting = true;
+				errorMsg = null;
 				return async ({ result, update }) => {
 					await update();
 					submitting = false;
 					if (result.type === 'success') {
 						open = false;
-						amount = undefined;
+					} else if (result.type === 'failure') {
+						errorMsg = (result.data as { message?: string } | undefined)?.message ?? 'Gagal menyimpan.';
 					}
 				};
 			}}
 		>
+			{#if income}<input type="hidden" name="id" value={income.id} />{/if}
 			<div class="grid gap-stack-sm">
 				<Label for="incLabel">Keterangan</Label>
-				<Input id="incLabel" name="label" placeholder="Freelance" required />
+				<Input id="incLabel" name="label" bind:value={label} placeholder="Freelance" required />
 			</div>
 			<div class="grid gap-stack-sm">
 				<Label for="incAmount">Nominal (Rp)</Label>
@@ -56,6 +83,9 @@
 					<p class="font-mono text-xs text-muted-foreground">{formatRupiah(amount)}</p>
 				{/if}
 			</div>
+			{#if errorMsg}
+				<p class="text-xs font-medium text-red-600 dark:text-red-400">{errorMsg}</p>
+			{/if}
 			<div class="flex justify-end gap-stack-sm pt-stack-sm">
 				<Button variant="outline" onclick={() => (open = false)} disabled={submitting}>
 					<IconX />

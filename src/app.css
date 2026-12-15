@@ -75,6 +75,7 @@
 
 @layer base {
 	:root {
+		color-scheme: light;
 		--background: 210 20% 98.5%;
 		--foreground: 222.2 47.4% 11.2%;
 		--card: 0 0% 100%;
@@ -99,6 +100,7 @@
 
 	/* Soft Dark Mode (Dimmed Slate Charcoal — tidak hitam pekat & tidak putih menyilaukan agar nyaman di mata) */
 	.dark {
+		color-scheme: dark;
 		--background: 220 24% 13.5%;
 		--foreground: 214 28% 93%;
 		--card: 220 22% 17.5%;
@@ -125,6 +127,7 @@
 	* {
 		@apply border-border;
 	}
+	html,
 	body {
 		@apply bg-background font-sans text-foreground antialiased;
 	}

@@ -17,6 +17,9 @@
 - Daily Safe-to-Spend ("Jatah Aman Harian" & Countdown hari menuju reset siklus berikutnya)
 - Native Web View Transitions API (`document.startViewTransition`) untuk perpindahan tab yang halus
 - Soft Dark Mode (Dimmed Slate Charcoal) + Semantic Design Tokens (`pixel-perfect-consistency`)
+- Edit Pemasukan & Pengeluaran + validasi catatan wajib untuk kategori `Lainnya`
+- Halaman gabungan `Transaksi` (`/transaksi`) dengan filter Pengeluaran & Pemasukan
+- Analitik Riwayat ringan berbasis agregasi SQL (`/riwayat`, default 3 siklus terakhir + opsi semua) dan halaman detail terpisah (`/riwayat/[id]`) dengan donut chart kategori & rincian transaksi
 
 ## 🔜 Berikutnya
 - [x] Poles UI mobile: ubah tampilan tabel (`Tagihan`, `Riwayat`) menjadi card list di layar HP
@@ -28,7 +31,7 @@
 - [ ] Multi-user dengan auth (`user_id` di semua tabel)
 - [ ] Multi-language (i18n)
 - [ ] Format jatuh tempo kompleks (minggu ke-N, hari tertentu) / input rumus
-- [ ] Analitik tren pengeluaran per bulan + chart per kategori
+- [x] Analitik tren pengeluaran per bulan + chart per kategori
 - [ ] Export PDF/CSV rekap bulanan
 - [x] Dark/Light mode (Soft Dimmed Slate Charcoal)
 - [ ] Custom kategori pengeluaran

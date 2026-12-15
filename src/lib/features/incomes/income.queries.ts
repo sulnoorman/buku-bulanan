@@ -34,6 +34,10 @@ export async function createIncome(data: typeof incomes.$inferInsert) {
 	await db.insert(incomes).values(data);
 }
 
+export async function updateIncome(id: number, data: { label: string; amount: number }) {
+	await db.update(incomes).set(data).where(eq(incomes.id, id));
+}
+
 export async function deleteIncome(id: number) {
 	await db.delete(incomes).where(eq(incomes.id, id));
 }

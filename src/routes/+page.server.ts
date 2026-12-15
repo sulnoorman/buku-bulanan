@@ -8,7 +8,7 @@ import {
 	undoInstallment,
 	type InstallmentKind
 } from '$features/bills/bill.queries';
-import { createIncome, deleteIncome } from '$features/incomes/income.queries';
+import { createIncome, deleteIncome, updateIncome } from '$features/incomes/income.queries';
 import { DEFAULT_DUE_DAY } from '$lib/utils/constants';
 import { readDay, readPositiveInt, readText } from '$lib/server/form';
 
@@ -68,6 +68,18 @@ export const actions: Actions = {
 		if (!active) return fail(400, { message: 'Belum ada siklus aktif.' });
 		if (!label || !amount) return fail(400, { message: 'Keterangan dan nominal wajib diisi.' });
 		await createIncome({ cycleId: active.id, label, amount, type: 'EXTRA' });
+	},
+
+	updateIncome: async ({ request }) => {
+		const form = await request.formData();
+		const id = readPositiveInt(form, 'id');
+		const label = readText(form, 'label');
+		const amount = readPositiveInt(form, 'amount');
+
+		if (!id || !label || !amount) {
+			return fail(400, { message: 'Keterangan dan nominal wajib diisi.' });
+		}
+		await updateIncome(id, { label, amount });
 	},
 
 	deleteIncome: async ({ request }) => {

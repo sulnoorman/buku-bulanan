@@ -1,14 +1,19 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Card } from '$components/ui/card';
 	import { Button } from '$components/ui/button';
 	import { Badge } from '$components/ui/badge';
 	import * as Dialog from '$components/ui/dialog';
 	import { formatRupiah } from '$lib/utils/format';
-	import { IconTrash, IconLoader2, IconX } from '@tabler/icons-svelte';
+	import { IconPencil, IconTrash, IconLoader2, IconX } from '@tabler/icons-svelte';
 	import type { Income } from './income.schema';
 
-	let { incomes }: { incomes: Income[] } = $props();
+	let {
+		incomes,
+		onEdit
+	}: {
+		incomes: Income[];
+		onEdit: (income: Income) => void;
+	} = $props();
 
 	let deletingId = $state<number | null>(null);
 	let confirmTarget = $state<Income | null>(null);
@@ -20,28 +25,49 @@
 	}
 </script>
 
-<Card padding="none" class="divide-y">
+<ul class="space-y-stack-base sm:space-y-0 sm:divide-y sm:rounded-card sm:border sm:bg-card">
 	{#each incomes as income (income.id)}
-		<div class="flex items-start justify-between gap-stack-base p-card-base sm:items-center">
-			<div class="min-w-0 flex-1 space-y-stack-xs">
-				<p class="font-medium leading-snug">{income.label}</p>
-				<div class="sm:hidden">
-					<Badge variant={income.type === 'PRIMARY' ? 'secondary' : 'outline'}>
-						{income.type === 'PRIMARY' ? 'Utama' : 'Ekstra'}
-					</Badge>
+		<li
+			class="rounded-card border bg-card p-card-base sm:flex sm:items-center sm:gap-stack-base sm:rounded-none sm:border-0 sm:bg-transparent"
+		>
+			<div class="flex items-start justify-between gap-stack-base sm:min-w-0 sm:flex-1 sm:items-center">
+				<div class="min-w-0 flex-1 space-y-stack-xs">
+					<p class="font-medium leading-snug">{income.label}</p>
+					<div class="sm:hidden">
+						<Badge variant={income.type === 'PRIMARY' ? 'secondary' : 'outline'}>
+							{income.type === 'PRIMARY' ? 'Utama' : 'Ekstra'}
+						</Badge>
+					</div>
 				</div>
+
+				<p
+					class="shrink-0 text-right font-mono text-sm font-semibold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400 sm:hidden"
+				>
+					+{formatRupiah(income.amount)}
+				</p>
 			</div>
+
 			<Badge
 				variant={income.type === 'PRIMARY' ? 'secondary' : 'outline'}
 				class="hidden sm:inline-flex"
 			>
 				{income.type === 'PRIMARY' ? 'Utama' : 'Ekstra'}
 			</Badge>
-			<div class="flex shrink-0 items-center gap-stack-base">
-				<p class="text-right font-mono text-sm font-semibold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400">
-					+{formatRupiah(income.amount)}
-				</p>
-				<!-- Pemasukan utama tidak bisa dihapus agar siklus selalu punya basis -->
+
+			<p
+				class="hidden text-right font-mono text-sm font-semibold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400 sm:block"
+			>
+				+{formatRupiah(income.amount)}
+			</p>
+
+			<!-- Paritas Tombol Ketat: Edit & Hapus sama-sama Button size="sm" Ikon + Teks -->
+			<div
+				class="mt-stack-base flex items-center justify-end gap-stack-sm border-t pt-stack-base sm:mt-0 sm:border-0 sm:pt-0"
+			>
+				<Button variant="outline" size="sm" onclick={() => onEdit(income)} title="Edit pemasukan">
+					<IconPencil />
+					Edit
+				</Button>
 				{#if income.type === 'EXTRA'}
 					<Button
 						variant="destructive"
@@ -55,9 +81,9 @@
 					</Button>
 				{/if}
 			</div>
-		</div>
+		</li>
 	{/each}
-</Card>
+</ul>
 
 <!-- Dialog Konfirmasi Hapus Pemasukan Ekstra -->
 <Dialog.Root bind:open={confirmOpen}>

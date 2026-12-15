@@ -1,3 +1,8 @@
+import { sql } from 'drizzle-orm';
+import { db } from '$lib/server/db';
+import { monthlyBills } from '../bills/bill.schema';
+import { incomes as incomesTable } from '../incomes/income.schema';
+import { expenses as expensesTable } from '../expenses/expense.schema';
 import {
 	getBillsByCycle,
 	getBillsByCycleIds,
@@ -17,7 +22,12 @@ import {
 	getExpensesForActiveCycle
 } from '../expenses/expense.queries';
 import type { Expense } from '../expenses/expense.schema';
-import { getActiveCycle, getCompletedCycles, getLatestCycle } from '../cycles/cycle.queries';
+import {
+	getActiveCycle,
+	getAllCycles,
+	getCompletedCycles,
+	getLatestCycle
+} from '../cycles/cycle.queries';
 import type { Cycle } from '../cycles/cycle.schema';
 import { daysUntil, nextResetDate } from '$lib/utils/date';
 
@@ -116,6 +126,78 @@ export async function getCompletedCycleSummaries() {
 			allExpenses.filter((e) => e.cycleId === cycle.id)
 		)
 	);
+}
+
+export type CycleOverview = {
+	cycle: Cycle;
+	totals: {
+		income: number;
+		paid: number;
+		expenses: number;
+		balance: number;
+	};
+	counts: {
+		paid: number;
+		total: number;
+	};
+};
+
+/**
+ * Query ringan khusus daftar `/riwayat`:
+ * Hanya mengambil agregasi SUM & COUNT per siklus di level SQL (tidak memuat baris transaksi satu per satu).
+ */
+export async function getCycleOverviewList(): Promise<CycleOverview[]> {
+	const [allCycles, incomeSums, expenseSums, billAggs] = await Promise.all([
+		getAllCycles(),
+		db
+			.select({
+				cycleId: incomesTable.cycleId,
+				total: sql<number>`COALESCE(SUM(${incomesTable.amount}), 0)`
+			})
+			.from(incomesTable)
+			.groupBy(incomesTable.cycleId),
+		db
+			.select({
+				cycleId: expensesTable.cycleId,
+				total: sql<number>`COALESCE(SUM(${expensesTable.amount}), 0)`
+			})
+			.from(expensesTable)
+			.groupBy(expensesTable.cycleId),
+		db
+			.select({
+				cycleId: monthlyBills.cycleId,
+				paidAmount: sql<number>`COALESCE(SUM(CASE WHEN ${monthlyBills.paidCount} >= ${monthlyBills.installments} THEN ${monthlyBills.amount} ELSE (${monthlyBills.amount} / ${monthlyBills.installments}) * ${monthlyBills.paidCount} END), 0)`,
+				paidCount: sql<number>`COALESCE(SUM(CASE WHEN ${monthlyBills.status} = 'PAID' THEN 1 ELSE 0 END), 0)`,
+				totalCount: sql<number>`COUNT(*)`
+			})
+			.from(monthlyBills)
+			.groupBy(monthlyBills.cycleId)
+	]);
+
+	const incomeMap = new Map(incomeSums.map((r) => [r.cycleId, Number(r.total)]));
+	const expenseMap = new Map(expenseSums.map((r) => [r.cycleId, Number(r.total)]));
+	const billMap = new Map(billAggs.map((r) => [r.cycleId, r]));
+
+	return allCycles.map((cycle) => {
+		const income = incomeMap.get(cycle.id) ?? 0;
+		const expenses = expenseMap.get(cycle.id) ?? 0;
+		const b = billMap.get(cycle.id);
+		const paid = Number(b?.paidAmount ?? 0);
+
+		return {
+			cycle,
+			totals: {
+				income,
+				paid,
+				expenses,
+				balance: income - paid - expenses
+			},
+			counts: {
+				paid: Number(b?.paidCount ?? 0),
+				total: Number(b?.totalCount ?? 0)
+			}
+		};
+	});
 }
 
 export type CycleSummary = ReturnType<typeof buildCycleSummary>;
